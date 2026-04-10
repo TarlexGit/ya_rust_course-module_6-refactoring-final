@@ -131,10 +131,11 @@ App::Journal BuyAsset UserBacket{"user_id":"Alice","backet":Backet{"asset_id":"m
 
     #[test]
     fn test_all() {
+        let _ = env_logger::builder().is_test(true).try_init();
         assert_eq!(read_log(SOURCE1.as_bytes(), ReadMode::All, vec![]).len(), 1);
         let all_parsed = read_log(SOURCE.as_bytes(), ReadMode::All, vec![]);
-        println!("all parsed:");
-        all_parsed.iter().for_each(|parsed| println!("  {:?}", parsed));
+        log::debug!("all parsed:");
+        all_parsed.iter().for_each(|parsed| log::debug!("  {:?}", parsed));
         // 2 для начала и конца строки (чтобы первая и последняя кавычки на отдельных строках были)
         // второе число - число пустых строк, которые оставлены для удобства чтения
         assert_eq!(all_parsed.len(), SOURCE.lines().count()-2-7);

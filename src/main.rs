@@ -49,20 +49,22 @@
 //   --- нет сети
 //   --- отказано в доступе
 fn main() {
-    println!("Placeholder для экспериментов с cli");
+    // env_logger::init(); 
+    env_logger::Builder::from_env(env_logger::Env::default().default_filter_or("info")).init(); // для тестирования
+    log::info!("Placeholder для экспериментов с cli");
 
     let parsing_demo = r#"[UserBackets{"user_id":"Bob","backets":[Backet{"asset_id":"milk","count":3,},],},]"#;
     match analysis::parse::just_parse::<analysis::parse::Announcements>(parsing_demo) {
-        Ok(announcements) => println!("demo-parsed: {:?}", announcements),
+        Ok(announcements) => log::debug!("demo-parsed: {:?}", announcements),
         Err(_) => {
-            eprintln!("Не удалось распарсить демонстрационную строку");
+            log::error!("Не удалось распарсить демонстрационную строку");
             return;
         }
     }
 
     let args = std::env::args().collect::<Vec<_>>();
     if args.len() < 2 {
-        eprintln!("Использование: cargo run <path-to-log-file>");
+        log::error!("Использование: cargo run <path-to-log-file>");
         return;
     }
 
@@ -70,11 +72,11 @@ fn main() {
     let current_dir = match std::env::current_dir() {
         Ok(path) => path,
         Err(err) => {
-            eprintln!("Не удалось получить текущую директорию: {err}");
+            log::error!("Не удалось получить текущую директорию: {err}");
             return;
         }
     };
-    println!(
+    log::info!(
         "Trying opening file '{}' from directory '{}'",
         filename,
         current_dir.to_string_lossy()
@@ -82,12 +84,12 @@ fn main() {
     let file = match std::fs::File::open(filename) {
         Ok(file) => file,
         Err(err) => {
-            eprintln!("Не удалось открыть файл '{}': {err}", filename);
+            log::error!("Не удалось открыть файл '{}': {err}", filename);
             return;
         }
     };
 
     let logs = analysis::read_log(file, analysis::ReadMode::All, vec![]);
-    println!("got logs:");
-    logs.iter().for_each(|parsed| println!("  {:?}", parsed));
+    log::info!("got logs:");
+    logs.iter().for_each(|parsed| log::info!("  {:?}", parsed));
 }
