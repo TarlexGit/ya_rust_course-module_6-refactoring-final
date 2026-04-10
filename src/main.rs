@@ -52,13 +52,40 @@ fn main() {
     println!("Placeholder для экспериментов с cli");
 
     let parsing_demo = r#"[UserBackets{"user_id":"Bob","backets":[Backet{"asset_id":"milk","count":3,},],},]"#;
-    let announcements = analysis::parse::just_parse::<analysis::parse::Announcements>(parsing_demo).unwrap();
-    println!("demo-parsed: {:?}", announcements);
+    match analysis::parse::just_parse::<analysis::parse::Announcements>(parsing_demo) {
+        Ok(announcements) => println!("demo-parsed: {:?}", announcements),
+        Err(_) => {
+            eprintln!("Не удалось распарсить демонстрационную строку");
+            return;
+        }
+    }
 
     let args = std::env::args().collect::<Vec<_>>();
-    let filename = args[1].clone();
-    println!("Trying opening file '{}' from directory '{}'", filename, std::env::current_dir().unwrap().to_string_lossy());
-    let file = std::fs::File::open(filename).unwrap();
+    if args.len() < 2 {
+        eprintln!("Использование: cargo run <path-to-log-file>");
+        return;
+    }
+
+    let filename = &args[1];
+    let current_dir = match std::env::current_dir() {
+        Ok(path) => path,
+        Err(err) => {
+            eprintln!("Не удалось получить текущую директорию: {err}");
+            return;
+        }
+    };
+    println!(
+        "Trying opening file '{}' from directory '{}'",
+        filename,
+        current_dir.to_string_lossy()
+    );
+    let file = match std::fs::File::open(filename) {
+        Ok(file) => file,
+        Err(err) => {
+            eprintln!("Не удалось открыть файл '{}': {err}", filename);
+            return;
+        }
+    };
 
     let logs = analysis::read_log(file, analysis::ReadMode::All, vec![]);
     println!("got logs:");

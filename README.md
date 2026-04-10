@@ -39,3 +39,7 @@
 cargo test
 cargo run example.log
 ```
+
+## лишний код
+
+Дополнительно: в `main.rs` убраны лишний `clone()` и `unwrap()`, добавана базовая обработка ошибок CLI.
